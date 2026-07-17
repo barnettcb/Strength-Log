@@ -1,0 +1,13 @@
+{
+  "name": "Strength Log",
+  "short_name": "Strength Log",
+  "description": "A simple two-day strength workout tracker.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eef2f7",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
