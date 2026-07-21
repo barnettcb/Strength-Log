@@ -274,7 +274,7 @@
     }
 
 
-    /* Strength Log V2.1: iPhone-first active workout experience */
+    /* Strength Log V2.2: iPhone-first active workout experience */
     .exercise-counter { margin-top: 3px; color: var(--muted); font-size: 12px; font-weight: 800; }
     .exercise-nav-row { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 10px; margin: 0 0 10px; }
     .exercise-nav-button { width: 44px; height: 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-size: 27px; line-height: 1; font-weight: 700; }
@@ -367,9 +367,9 @@
 
 
         <div class="settings-card">
-          <h2>V2 progression rules</h2>
-          <p style="color:var(--muted);font-size:14px;margin-bottom:8px">Weights increase by about 5% when every set reaches the top of the rep range. You can also mark <strong>Felt easy</strong> after every set reaches the minimum. Machine variations keep separate histories.</p>
-          <span class="version-badge">Strength Log V2.1</span>
+          <h2>Progression and supersets</h2>
+          <p style="color:var(--muted);font-size:14px;margin-bottom:8px">Weights increase by about 5% when every set reaches the top of the rep range. You can also mark <strong>Felt easy</strong> after every set reaches the minimum. Machine variations keep separate histories. The biceps and triceps exercises form a time-saving arm superset.</p>
+          <span class="version-badge">Strength Log V2.2</span>
         </div>
 
         <div class="settings-card">
@@ -454,7 +454,7 @@
   'use strict';
 
   const STORAGE_KEY = 'strength-log-v1';
-  const APP_VERSION = 2;
+  const APP_VERSION = 3;
 
   const EXERCISE_LIBRARY = [
     { id:'leg-press', name:'Nautilus Inspiration Leg Press', movement:'leg-press', increment:10, trackWeight:true },
@@ -483,6 +483,12 @@
     { id:'shoulder-press', name:'Nautilus Inspiration Shoulder Press', movement:'shoulder-press', increment:5, trackWeight:true },
     { id:'hoist-rocit-shoulder-press', name:'Hoist Roc-It Shoulder Press', movement:'shoulder-press', increment:5, trackWeight:true },
 
+    { id:'biceps-curl', name:'Nautilus Inspiration Biceps Curl', movement:'biceps-curl', increment:5, trackWeight:true },
+    { id:'cable-biceps-curl', name:'Cable Biceps Curl', movement:'biceps-curl', increment:5, trackWeight:true },
+
+    { id:'triceps-extension', name:'Nautilus Inspiration Triceps Extension', movement:'triceps-extension', increment:5, trackWeight:true },
+    { id:'cable-triceps-pressdown', name:'Cable Triceps Pressdown', movement:'triceps-extension', increment:5, trackWeight:true },
+
     { id:'hyperextension', name:'45° Hyperextension', movement:'hip-extension', increment:5, trackWeight:true },
     { id:'plank', name:'Plank', movement:'plank', increment:0, trackWeight:false },
     { id:'dead-bug', name:'Dead Bug', movement:'core-control', increment:0, trackWeight:false }
@@ -497,6 +503,8 @@
         { id:'lat-pulldown', defaultExerciseId:'lat-pulldown', movement:'vertical-pull', name:'Lat Pulldown', sets:3, repMin:8, repMax:12, unit:'reps', rest:90, trackWeight:true, optional:false },
         { id:'seated-leg-curl', defaultExerciseId:'seated-leg-curl', movement:'leg-curl', name:'Seated Leg Curl', sets:3, repMin:8, repMax:12, unit:'reps', rest:75, trackWeight:true, optional:false },
         { id:'low-row', defaultExerciseId:'low-row', movement:'row', name:'Low Row', sets:3, repMin:8, repMax:12, unit:'reps', rest:90, trackWeight:true, optional:false },
+        { id:'biceps-curl', defaultExerciseId:'biceps-curl', movement:'biceps-curl', name:'Biceps Curl', sets:1, repMin:8, repMax:12, unit:'reps', rest:0, trackWeight:true, optional:false, supersetGroup:'arms', supersetRole:'first', supersetPartnerName:'Triceps Extension' },
+        { id:'triceps-extension', defaultExerciseId:'triceps-extension', movement:'triceps-extension', name:'Triceps Extension', sets:1, repMin:8, repMax:12, unit:'reps', rest:75, trackWeight:true, optional:false, supersetGroup:'arms', supersetRole:'second', supersetPartnerName:'Biceps Curl' },
         { id:'rear-delt-fly', defaultExerciseId:'rear-delt-fly', movement:'rear-delt', name:'Rear Delt Fly', sets:2, repMin:10, repMax:15, unit:'reps', rest:60, trackWeight:true, optional:true },
         { id:'plank', defaultExerciseId:'plank', movement:'plank', name:'Plank', sets:2, repMin:30, repMax:60, unit:'sec', rest:45, trackWeight:false, optional:true }
       ]
@@ -510,6 +518,8 @@
         { id:'seated-leg-curl', defaultExerciseId:'seated-leg-curl', movement:'leg-curl', name:'Seated Leg Curl', sets:3, repMin:8, repMax:12, unit:'reps', rest:75, trackWeight:true, optional:false },
         { id:'lat-pulldown', defaultExerciseId:'lat-pulldown', movement:'vertical-pull', name:'Lat Pulldown', sets:2, repMin:8, repMax:12, unit:'reps', rest:90, trackWeight:true, optional:false },
         { id:'shoulder-press', defaultExerciseId:'shoulder-press', movement:'shoulder-press', name:'Shoulder Press', sets:2, repMin:8, repMax:12, unit:'reps', rest:90, trackWeight:true, optional:false },
+        { id:'biceps-curl', defaultExerciseId:'biceps-curl', movement:'biceps-curl', name:'Biceps Curl', sets:1, repMin:8, repMax:12, unit:'reps', rest:0, trackWeight:true, optional:false, supersetGroup:'arms', supersetRole:'first', supersetPartnerName:'Triceps Extension' },
+        { id:'triceps-extension', defaultExerciseId:'triceps-extension', movement:'triceps-extension', name:'Triceps Extension', sets:1, repMin:8, repMax:12, unit:'reps', rest:75, trackWeight:true, optional:false, supersetGroup:'arms', supersetRole:'second', supersetPartnerName:'Biceps Curl' },
         { id:'hyperextension', defaultExerciseId:'hyperextension', movement:'hip-extension', name:'45° Hyperextension', sets:2, repMin:10, repMax:15, unit:'reps', rest:60, trackWeight:true, optional:true },
         { id:'dead-bug', defaultExerciseId:'dead-bug', movement:'core-control', name:'Dead Bug', sets:2, repMin:8, repMax:12, unit:'reps', rest:45, trackWeight:false, optional:true }
       ]
@@ -531,8 +541,8 @@
   const LEGACY_MOVEMENT_MAP = {
     'leg-press':'leg-press', 'chest-press':'chest-press', 'lat-pulldown':'vertical-pull',
     'seated-leg-curl':'leg-curl', 'low-row':'row', 'rear-delt-fly':'rear-delt',
-    'plank':'plank', 'shoulder-press':'shoulder-press', 'hyperextension':'hip-extension',
-    'dead-bug':'core-control'
+    'plank':'plank', 'shoulder-press':'shoulder-press', 'biceps-curl':'biceps-curl',
+    'triceps-extension':'triceps-extension', 'hyperextension':'hip-extension', 'dead-bug':'core-control'
   };
 
   const clone = value => JSON.parse(JSON.stringify(value));
@@ -597,7 +607,7 @@
       repMin:Math.max(1, Number(definition.repMin) || 1),
       repMax:Math.max(1, Number(definition.repMax) || Number(definition.repMin) || 1),
       unit:definition.unit || 'reps',
-      rest:Math.max(15, Number(definition.rest) || 60),
+      rest:Math.max(0, Number.isFinite(Number(definition.rest)) ? Number(definition.rest) : 60),
       trackWeight:definition.trackWeight !== false,
       optional:Boolean(definition.optional)
     };
@@ -629,20 +639,36 @@
     };
   }
 
+  function addV22ArmSlots(programId, definitions) {
+    const result = Array.isArray(definitions) ? [...definitions] : [];
+    const armIds = new Set(['biceps-curl','triceps-extension']);
+    const additions = DEFAULT_PROGRAMS[programId].exercises
+      .filter(item => armIds.has(item.id) && !result.some(existing => existing.id === item.id))
+      .map(clone);
+    if (!additions.length) return result;
+    const optionalIndex = result.findIndex(item => Boolean(item.optional));
+    if (optionalIndex >= 0) result.splice(optionalIndex, 0, ...additions);
+    else result.push(...additions);
+    return result;
+  }
+
   function migrateState(input) {
     const base = defaultState();
     const source = input && typeof input === 'object' ? input : {};
     const customExercises = Array.isArray(source.customExercises) ? source.customExercises : [];
+    const sourceVersion = Math.max(1, Number(source.version) || 1);
     const programs = source.programs || base.programs;
     const normalizedPrograms = {};
     ['A','B'].forEach(id => {
       const program = programs[id] || base.programs[id];
+      let definitions = Array.isArray(program.exercises) ? program.exercises : clone(base.programs[id].exercises);
+      if (sourceVersion < APP_VERSION) definitions = addV22ArmSlots(id, definitions);
       normalizedPrograms[id] = {
         ...program,
         id,
         name:program.name || `Workout ${id}`,
         subtitle:program.subtitle || '',
-        exercises:Array.isArray(program.exercises) ? program.exercises.map(normalizeDefinition) : clone(base.programs[id].exercises)
+        exercises:definitions.map(normalizeDefinition)
       };
     });
 
@@ -932,6 +958,11 @@
     const prior = latestExerciseRecord(exercise.exerciseId);
     const allDone = exercise.sets.every(set => Number(set.reps) > 0);
     const options = availableAlternatives(definition).map(item => `<option value="${escapeHtml(item.id)}" ${item.id === exercise.exerciseId ? 'selected' : ''}>${escapeHtml(variationDisplayName(item, definition))}</option>`).join('');
+    const isSupersetFirst = definition.supersetRole === 'first';
+    const supersetText = definition.supersetRole === 'first'
+      ? ` · superset with ${escapeHtml(definition.supersetPartnerName || 'the next exercise')} · no rest`
+      : (definition.supersetRole === 'second' ? ` · rest ${definition.rest}s after the pair` : ` · ${definition.rest}s rest`);
+    const restButtonText = isSupersetFirst ? `Next: ${escapeHtml(definition.supersetPartnerName || 'Triceps')}` : `Rest ${definition.rest}s`;
     return `
       <article class="exercise-card focus-card ${allDone ? 'completed' : ''}" data-slot-id="${escapeHtml(exercise.slotId)}">
         <div class="exercise-header">
@@ -941,9 +972,9 @@
               <h3 class="planned-exercise-name">${escapeHtml(definition.name)}</h3>
               <label class="exercise-picker-wrap"><span>Machine / variation</span><select class="exercise-picker" aria-label="Choose machine or exercise variation">${options}<option value="__custom__">＋ Add another variation…</option></select></label>
             </div>
-            <button class="exercise-rest-button" data-seconds="${definition.rest}" data-slot-id="${escapeHtml(exercise.slotId)}">Rest ${definition.rest}s</button>
+            <button class="exercise-rest-button ${isSupersetFirst ? 'superset-next-button' : ''}" data-seconds="${definition.rest}" data-slot-id="${escapeHtml(exercise.slotId)}">${restButtonText}</button>
           </div>
-          <div class="exercise-sub">${definition.sets} sets · ${definition.repMin}–${definition.repMax} ${definition.unit} · ${definition.rest}s rest${definition.optional ? ' · optional' : ''}</div>
+          <div class="exercise-sub">${definition.sets} ${definition.sets === 1 ? 'set' : 'sets'} · ${definition.repMin}–${definition.repMax} ${definition.unit}${supersetText}${definition.optional ? ' · optional' : ''}</div>
           <div class="previous"><strong>Last on this machine:</strong> ${escapeHtml(previousSetText(prior, definition))}</div>
         </div>
         <div class="set-table">${exercise.sets.map((set,index) => setRow(definition, set, index)).join('')}</div>
@@ -1060,6 +1091,11 @@
 
     card.querySelector('.exercise-picker').addEventListener('change', event => changeActiveExercise(exercise, definition, event.target.value));
     card.querySelector('.exercise-rest-button').addEventListener('click', () => {
+      if (definition.supersetRole === 'first') {
+        navigateExercise(index + 1);
+        showToast(`Go directly to ${definition.supersetPartnerName || 'the next exercise'}`);
+        return;
+      }
       if (state.restUntil && state.restSlotId === exercise.slotId) cancelRest();
       else startRest(definition.rest, exercise.slotId);
     });
@@ -1092,7 +1128,12 @@
         exercise.sets[setIndex].done = true;
         saveState();
         refreshCardStatus(card, exercise, definition);
-        startRest(definition.rest, exercise.slotId);
+        if (definition.supersetRole === 'first' && setIndex === exercise.sets.length - 1) {
+          navigateExercise(index + 1);
+          showToast(`Go directly to ${definition.supersetPartnerName || 'the next exercise'}`);
+        } else {
+          startRest(definition.rest, exercise.slotId);
+        }
       });
     });
 
@@ -1242,6 +1283,7 @@
   }
 
   function startRest(seconds, slotId = currentActivePair()?.exercise.slotId || null) {
+    if (Number(seconds) <= 0) return;
     unlockAudio();
     state.restUntil = Date.now() + Number(seconds) * 1000;
     state.restSlotId = slotId;
@@ -1416,7 +1458,7 @@
     const editor = document.getElementById('programEditor');
     editor.innerHTML = ['A','B'].map(id => {
       const program = state.programs[id];
-      return `<div class="program-block"><div class="program-block-head"><div><strong>Workout ${id}</strong><small style="display:block;color:var(--muted)">${program.exercises.length} exercises</small></div><button class="secondary small-button add-exercise" data-workout-id="${id}">Add</button></div>${program.exercises.map((exercise,index) => `<div class="program-row"><div><strong>${escapeHtml(exercise.name)}</strong><small>${exercise.sets} sets · ${exercise.repMin}–${exercise.repMax} ${exercise.unit}${exercise.optional ? ' · optional' : ''}</small></div><div class="program-row-actions"><button class="move-up" data-workout-id="${id}" data-index="${index}" aria-label="Move up">↑</button><button class="move-down" data-workout-id="${id}" data-index="${index}" aria-label="Move down">↓</button><button class="edit-exercise" data-workout-id="${id}" data-exercise-id="${escapeHtml(exercise.id)}" aria-label="Edit">✎</button></div></div>`).join('')}</div>`;
+      return `<div class="program-block"><div class="program-block-head"><div><strong>Workout ${id}</strong><small style="display:block;color:var(--muted)">${program.exercises.length} exercises</small></div><button class="secondary small-button add-exercise" data-workout-id="${id}">Add</button></div>${program.exercises.map((exercise,index) => `<div class="program-row"><div><strong>${escapeHtml(exercise.name)}</strong><small>${exercise.sets} ${exercise.sets === 1 ? 'set' : 'sets'} · ${exercise.repMin}–${exercise.repMax} ${exercise.unit}${exercise.supersetGroup ? ' · arm superset' : ''}${exercise.optional ? ' · optional' : ''}</small></div><div class="program-row-actions"><button class="move-up" data-workout-id="${id}" data-index="${index}" aria-label="Move up">↑</button><button class="move-down" data-workout-id="${id}" data-index="${index}" aria-label="Move down">↓</button><button class="edit-exercise" data-workout-id="${id}" data-exercise-id="${escapeHtml(exercise.id)}" aria-label="Edit">✎</button></div></div>`).join('')}</div>`;
     }).join('');
     editor.querySelectorAll('.add-exercise').forEach(button => button.addEventListener('click', () => openExerciseEditor(button.dataset.workoutId)));
     editor.querySelectorAll('.edit-exercise').forEach(button => button.addEventListener('click', () => openExerciseEditor(button.dataset.workoutId, button.dataset.exerciseId)));
@@ -1457,6 +1499,7 @@
     const id = existingId || `${name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}-${Math.random().toString(36).slice(2,5)}`;
     const prior = state.programs[workoutId].exercises.find(item => item.id === existingId);
     const exercise = normalizeDefinition({
+      ...(prior || {}),
       id,
       defaultExerciseId:prior?.defaultExerciseId || id,
       movement:prior?.movement || id,
