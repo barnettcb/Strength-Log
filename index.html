@@ -274,7 +274,7 @@
     }
 
 
-    /* Strength Log V2: iPhone-first active workout experience */
+    /* Strength Log V2.1: iPhone-first active workout experience */
     .exercise-counter { margin-top: 3px; color: var(--muted); font-size: 12px; font-weight: 800; }
     .exercise-nav-row { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 10px; margin: 0 0 10px; }
     .exercise-nav-button { width: 44px; height: 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-size: 27px; line-height: 1; font-weight: 700; }
@@ -284,9 +284,12 @@
     .exercise-dot.active { width: 24px; border-radius: 999px; background: var(--accent); }
     #exerciseViewport { min-height: 490px; }
     .focus-card { margin-bottom: 0; touch-action: pan-y; }
-    .v2-title-row { align-items: stretch; }
-    .exercise-picker-wrap { flex: 1; min-width: 0; position: relative; }
-    .exercise-picker-wrap > span { display: block; color: var(--accent); font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 3px 2px; }
+    .v2-title-row { align-items: flex-start; }
+    .exercise-identity { flex: 1; min-width: 0; }
+    .planned-exercise-label { color: var(--accent); font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 2px 2px; }
+    .planned-exercise-name { margin: 0 0 9px; font-size: 24px; line-height: 1.05; letter-spacing: -.025em; }
+    .exercise-picker-wrap { display: block; min-width: 0; position: relative; }
+    .exercise-picker-wrap > span { display: block; color: var(--muted); font-size: 10px; font-weight: 850; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 3px 2px; }
     .exercise-picker { width: 100%; min-height: 49px; border: 1px solid #cbd5e1; border-radius: 13px; background: #fff; color: var(--ink); padding: 8px 36px 8px 11px; font-size: 17px; font-weight: 850; line-height: 1.15; }
     .exercise-picker:focus { outline: 3px solid rgba(37,99,235,.16); border-color: var(--accent); }
     .exercise-rest-button { flex: 0 0 106px; min-height: 49px; border: 0; border-radius: 13px; padding: 8px 9px; background: var(--accent-soft); color: #1e40af; font-weight: 900; font-variant-numeric: tabular-nums; }
@@ -313,6 +316,7 @@
       main { padding-left: 11px; padding-right: 11px; }
       .exercise-header { padding-left: 12px; padding-right: 12px; }
       .exercise-rest-button { flex-basis: 96px; font-size: 13px; }
+      .planned-exercise-name { font-size: 22px; }
       .exercise-picker { font-size: 16px; }
       .set-row { grid-template-columns: 32px minmax(0,1fr) minmax(0,1fr) 40px; gap: 6px; padding-left: 9px; padding-right: 9px; }
     }
@@ -365,7 +369,7 @@
         <div class="settings-card">
           <h2>V2 progression rules</h2>
           <p style="color:var(--muted);font-size:14px;margin-bottom:8px">Weights increase by about 5% when every set reaches the top of the rep range. You can also mark <strong>Felt easy</strong> after every set reaches the minimum. Machine variations keep separate histories.</p>
-          <span class="version-badge">Strength Log V2</span>
+          <span class="version-badge">Strength Log V2.1</span>
         </div>
 
         <div class="settings-card">
@@ -903,6 +907,19 @@
     return items.sort((a,b) => a.name.localeCompare(b.name));
   }
 
+  function variationDisplayName(item, definition) {
+    const fullName = String(item?.name || 'Exercise');
+    const plannedName = String(definition?.name || '').trim();
+    if (!plannedName) return fullName;
+    const escaped = plannedName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const shortened = fullName
+      .replace(new RegExp(`\\s*${escaped}\\s*`, 'i'), ' ')
+      .replace(/\\s{2,}/g, ' ')
+      .replace(/^[\\s·—–-]+|[\\s·—–-]+$/g, '')
+      .trim();
+    return shortened || fullName;
+  }
+
   function previousSetText(record, definition) {
     if (!record) return 'No prior data for this exact machine.';
     const completed = record.exercise.sets.filter(set => Number(set.reps) > 0);
@@ -914,12 +931,16 @@
     const meta = libraryItem(exercise.exerciseId, exercise);
     const prior = latestExerciseRecord(exercise.exerciseId);
     const allDone = exercise.sets.every(set => Number(set.reps) > 0);
-    const options = availableAlternatives(definition).map(item => `<option value="${escapeHtml(item.id)}" ${item.id === exercise.exerciseId ? 'selected' : ''}>${escapeHtml(item.name)}</option>`).join('');
+    const options = availableAlternatives(definition).map(item => `<option value="${escapeHtml(item.id)}" ${item.id === exercise.exerciseId ? 'selected' : ''}>${escapeHtml(variationDisplayName(item, definition))}</option>`).join('');
     return `
       <article class="exercise-card focus-card ${allDone ? 'completed' : ''}" data-slot-id="${escapeHtml(exercise.slotId)}">
         <div class="exercise-header">
           <div class="exercise-title-row v2-title-row">
-            <label class="exercise-picker-wrap"><span>Exercise</span><select class="exercise-picker" aria-label="Choose exercise">${options}<option value="__custom__">＋ Add another variation…</option></select></label>
+            <div class="exercise-identity">
+              <div class="planned-exercise-label">Exercise</div>
+              <h3 class="planned-exercise-name">${escapeHtml(definition.name)}</h3>
+              <label class="exercise-picker-wrap"><span>Machine / variation</span><select class="exercise-picker" aria-label="Choose machine or exercise variation">${options}<option value="__custom__">＋ Add another variation…</option></select></label>
+            </div>
             <button class="exercise-rest-button" data-seconds="${definition.rest}" data-slot-id="${escapeHtml(exercise.slotId)}">Rest ${definition.rest}s</button>
           </div>
           <div class="exercise-sub">${definition.sets} sets · ${definition.repMin}–${definition.repMax} ${definition.unit} · ${definition.rest}s rest${definition.optional ? ' · optional' : ''}</div>
